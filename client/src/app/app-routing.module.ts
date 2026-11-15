@@ -12,6 +12,7 @@ import { DocumentsComponent } from './components/documents/documents.component';
 import { NgoRegistrationComponent } from './components/ngo-registration/ngo-registration.component';
 import { GetInvolvedComponent } from './components/get-involved/get-involved.component';
 import { FeedbackComponent } from './components/feedback/feedback.component';
+import { ClassWorkComponent } from './components/class-work/class-work.component';
 
 const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -21,10 +22,11 @@ const routes: Routes = [
   { path: 'projects', component: FirstProjectComponent },
   { path: 'partnerships', component: PartnershipsComponent },
   { path: 'organization', component: OrganizationComponent },
-  { path: 'practice9', component: DocumentsComponent, title: 'Practice 9 | Nashua Peace Initiative' },  { path: 'ngo-registration', component: NgoRegistrationComponent },
+  { path: 'practice9', component: DocumentsComponent, title: 'Practice 9 | Nashua Peace Initiative' }, { path: 'ngo-registration', component: NgoRegistrationComponent },
+  { path: 'class-work', component: ClassWorkComponent },
   { path: 'get-involved', component: GetInvolvedComponent },
   { path: 'feedback', component: FeedbackComponent },
-  { path: '**', redirectTo: '' }
+  { path: '**', redirectTo: '' },
 ];
 
 @NgModule({

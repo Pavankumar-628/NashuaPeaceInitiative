@@ -1,0 +1,291 @@
+<div class="cw-page">
+  <!-- Hero Banner -->
+  <header class="cw-hero">
+    <div class="cw-hero-badge">COMP-699-B • Full-Stack &amp; Database Integration</div>
+    <h1>Nashua Peace Initiative — Class Work &amp; Backend Modules</h1>
+    <p>
+      Relational MySQL database schemas, server-side PHP programs, and interactive TypeScript simulations
+      supporting Black Sea diplomatic outreach and Southern New Hampshire civic mediation.
+    </p>
+
+    <!-- Live KPI Summary Strip -->
+    <div class="kpi-strip">
+      <div class="kpi-box">
+        <span class="kpi-value">6</span>
+        <span class="kpi-label">PHP &amp; SQL Programs</span>
+      </div>
+      <div class="kpi-box">
+        <span class="kpi-value">{{ confirmedDelegatesCount }} / {{ delegates.length }}</span>
+        <span class="kpi-label">Confirmed Delegates</span>
+      </div>
+      <div class="kpi-box">
+        <span class="kpi-value">{{ totalNetGrants | currency:'USD':'symbol':'1.0-0' }}</span>
+        <span class="kpi-label">Net Grant Allocation</span>
+      </div>
+      <div class="kpi-box">
+        <span class="kpi-value">{{ workshops.length }}</span>
+        <span class="kpi-label">Active Workshops</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="cw-nav-tabs" aria-label="Class Work Sections">
+    <button [class.active]="activeTab === 'files'" (click)="activeTab = 'files'">
+      📁 PHP &amp; SQL Repository (6 Files)
+    </button>
+    <button [class.active]="activeTab === 'delegates'" (click)="activeTab = 'delegates'">
+      🌐 Delegate Registry (SQL/PHP)
+    </button>
+    <button [class.active]="activeTab === 'grants'" (click)="activeTab = 'grants'">
+      💰 Grant Calculator (PHP)
+    </button>
+    <button [class.active]="activeTab === 'workshops'" (click)="activeTab = 'workshops'">
+      📅 Workshop Capacity (PHP)
+    </button>
+  </nav>
+
+  <!-- TAB 1: EVENLY ALIGNED PHP & SQL CARDS -->
+  <section *ngIf="activeTab === 'files'" class="cw-panel">
+    <div class="panel-heading">
+      <h2>PHP Programs (Download / Inspect Source)</h2>
+      <p>Server-side PHP scripts saved with student initials (<code>_PB.php</code>) and linked directly from static assets:</p>
+    </div>
+
+    <div class="equal-card-grid">
+      <article class="asset-card" *ngFor="let prog of phpPrograms">
+        <div class="card-top">
+          <span class="tech-pill php-pill">{{ prog.tag }}</span>
+          <h3>{{ prog.title }}</h3>
+          <p class="card-desc">{{ prog.description }}</p>
+        </div>
+
+        <div class="card-bottom">
+          <div class="filename-bar">
+            <span>📄 {{ prog.filename }}</span>
+            <button type="button" class="link-preview" (click)="openCodeModal(prog)">Quick Code</button>
+          </div>
+          <div class="btn-pair">
+            <a [href]="prog.path" target="_blank" class="btn-teal">Open File</a>
+            <a [href]="prog.path" [download]="prog.filename" class="btn-dark">Download</a>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <hr class="section-divider" />
+
+    <div class="panel-heading">
+      <h2>MySQL Database Schemas (.SQL)</h2>
+      <p>Relational <code>CREATE TABLE</code>, <code>INSERT</code>, and analytical queries tested in MySQL Workbench:</p>
+    </div>
+
+    <div class="equal-card-grid">
+      <article class="asset-card" *ngFor="let sql of sqlPrograms">
+        <div class="card-top">
+          <span class="tech-pill sql-pill">{{ sql.tag }}</span>
+          <h3>{{ sql.title }}</h3>
+          <p class="card-desc">{{ sql.description }}</p>
+        </div>
+
+        <div class="card-bottom">
+          <div class="filename-bar">
+            <span>🗄️ {{ sql.filename }}</span>
+            <button type="button" class="link-preview" (click)="openCodeModal(sql)">Quick SQL</button>
+          </div>
+          <div class="btn-pair">
+            <a [href]="sql.path" target="_blank" class="btn-teal">View SQL</a>
+            <a [href]="sql.path" [download]="sql.filename" class="btn-dark">Download</a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- TAB 2: INTERACTIVE DELEGATE REGISTRY -->
+  <section *ngIf="activeTab === 'delegates'" class="cw-panel">
+    <div class="panel-header-flex">
+      <div>
+        <h2>Conference Delegate Registry (<code>peace_delegates</code>)</h2>
+        <p>Interactive mirror of <code>PeaceDelegates_PB.sql</code> &amp; <code>PeaceDelegates_PB.php</code>. Filter by region or add a new delegate:</p>
+      </div>
+      <div class="filter-pills">
+        <button [class.active]="delegateRegionFilter === 'ALL'" (click)="delegateRegionFilter = 'ALL'">All ({{ delegates.length }})</button>
+        <button [class.active]="delegateRegionFilter === 'BLACK_SEA'" (click)="delegateRegionFilter = 'BLACK_SEA'">Black Sea</button>
+        <button [class.active]="delegateRegionFilter === 'USA'" (click)="delegateRegionFilter = 'USA'">New Hampshire</button>
+      </div>
+    </div>
+
+    <!-- Quick Add Delegate Form -->
+    <div class="inline-form">
+      <input type="text" [(ngModel)]="newDelegateName" placeholder="Delegate Full Name (e.g., Andrei Ionescu)" />
+      <input type="text" [(ngModel)]="newDelegateOrg" placeholder="Organization (e.g., Constanta Peace Hub)" />
+      <select [(ngModel)]="newDelegateRegion">
+        <option value="United States (NH)">United States (NH)</option>
+        <option value="Romania (Black Sea)">Romania (Black Sea)</option>
+        <option value="Ukraine (Black Sea)">Ukraine (Black Sea)</option>
+        <option value="Georgia (Black Sea)">Georgia (Black Sea)</option>
+      </select>
+      <select [(ngModel)]="newDelegateRole">
+        <option value="Youth Delegate">Youth Delegate</option>
+        <option value="Mediator">Mediator</option>
+        <option value="Keynote Speaker">Keynote Speaker</option>
+        <option value="Observer">Observer</option>
+      </select>
+      <button type="button" class="btn-teal" (click)="addDelegate()">+ Add Record</button>
+    </div>
+
+    <div class="table-responsive">
+      <table class="styled-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Delegate Name</th>
+            <th>Region</th>
+            <th>Organization</th>
+            <th>Committee Role</th>
+            <th>Status (Click to Toggle)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let d of filteredDelegates">
+            <td><strong>{{ d.id }}</strong></td>
+            <td>{{ d.name }}</td>
+            <td>{{ d.region }}</td>
+            <td>{{ d.organization }}</td>
+            <td><span class="role-tag">{{ d.role }}</span></td>
+            <td>
+              <button type="button" class="status-toggle"
+                      [ngClass]="d.confirmed ? 'badge-success' : 'badge-danger'"
+                      (click)="toggleConfirmation(d)">
+                {{ d.confirmed ? '✓ Confirmed' : '⏳ Pending' }}
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TAB 3: INTERACTIVE GRANT CALCULATOR -->
+  <section *ngIf="activeTab === 'grants'" class="cw-panel">
+    <div class="panel-header-flex">
+      <div>
+        <h2>Peace Grant &amp; Budget Allocation Calculator</h2>
+        <p>Live simulation of <code>PeaceGrantCalculator_PB.php</code>. Adjust the administrative overhead rate to recalculate net program funds:</p>
+      </div>
+      <div class="slider-box">
+        <label for="overheadSlider">Admin Overhead Rate: <strong>{{ adminRatePercent }}%</strong></label>
+        <input id="overheadSlider" type="range" min="0" max="20" step="1" [(ngModel)]="adminRatePercent" />
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="styled-table">
+        <thead>
+          <tr>
+            <th>Code</th>
+            <th>Initiative Title</th>
+            <th>Target Region</th>
+            <th>Status</th>
+            <th>Gross Grant</th>
+            <th>Overhead ({{ adminRatePercent }}%)</th>
+            <th>Net Program Funds</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of initiatives">
+            <td><strong>{{ item.code }}</strong></td>
+            <td>{{ item.title }}</td>
+            <td>{{ item.region }}</td>
+            <td><span class="role-tag">{{ item.status }}</span></td>
+            <td>{{ item.grossGrant | currency }}</td>
+            <td class="text-muted">-{{ (item.grossGrant * (adminRatePercent / 100)) | currency }}</td>
+            <td class="text-teal"><strong>{{ (item.grossGrant * (1 - adminRatePercent / 100)) | currency }}</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="totals-grid">
+      <div class="total-card">
+        <span>Total Gross Funding</span>
+        <strong>{{ totalGrossGrants | currency }}</strong>
+      </div>
+      <div class="total-card">
+        <span>Total Overhead ({{ adminRatePercent }}%)</span>
+        <strong>{{ totalOverheadAmount | currency }}</strong>
+      </div>
+      <div class="total-card highlight">
+        <span>Net Funds Deployed to Peace Programs</span>
+        <strong>{{ totalNetGrants | currency }}</strong>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: INTERACTIVE WORKSHOP CAPACITY -->
+  <section *ngIf="activeTab === 'workshops'" class="cw-panel">
+    <div class="panel-heading">
+      <h2>Mediation Workshop Enrollment &amp; Seat Capacity (<code>WorkshopAvailability_PB.php</code>)</h2>
+      <p>Click <strong>Reserve Seat</strong> to test real-time capacity thresholds (Open &rarr; Filling Fast &rarr; Full):</p>
+    </div>
+
+    <div class="table-responsive">
+      <table class="styled-table">
+        <thead>
+          <tr>
+            <th>Workshop Topic</th>
+            <th>Venue &amp; Mode</th>
+            <th>Date</th>
+            <th>Capacity</th>
+            <th>Status Alert</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let w of workshops">
+            <td>
+              <strong>{{ w.topic }}</strong><br />
+              <small class="text-muted">Facilitator: {{ w.facilitator }}</small>
+            </td>
+            <td>{{ w.venue }} <span class="role-tag">{{ w.mode }}</span></td>
+            <td>{{ w.date }}</td>
+            <td><strong>{{ w.enrolled }}</strong> / {{ w.capacity }}</td>
+            <td>
+              <span class="status-pill" [ngClass]="getSeatStatus(w).badgeClass">
+                {{ getSeatStatus(w).label }}
+              </span>
+            </td>
+            <td>
+              <button type="button" class="btn-teal btn-sm"
+                      [disabled]="w.enrolled >= w.capacity"
+                      (click)="reserveSeat(w)">
+                {{ w.enrolled >= w.capacity ? 'Waitlist' : '+ Reserve Seat' }}
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- INLINE CODE INSPECTOR MODAL -->
+  <div class="modal-backdrop" *ngIf="selectedCodePreview" (click)="closeCodeModal()">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <span class="tech-pill php-pill">{{ selectedCodePreview.tag }}</span>
+          <h3>{{ selectedCodePreview.filename }}</h3>
+        </div>
+        <button type="button" class="close-btn" (click)="closeCodeModal()">✕</button>
+      </div>
+      <pre class="code-block"><code>{{ selectedCodePreview.previewCode }}</code></pre>
+      <div class="modal-footer">
+        <button type="button" class="btn-dark" (click)="copySnippet(selectedCodePreview.previewCode)">
+          {{ copiedSuccess ? '✓ Copied to Clipboard' : 'Copy Code Snippet' }}
+        </button>
+        <a [href]="selectedCodePreview.path" target="_blank" class="btn-teal">Open Full File in New Tab</a>
+      </div>
+    </div>
+  </div>
+</div>
