@@ -1,0 +1,275 @@
+<div class="p11-wrapper">
+  <!-- Hero Section -->
+  <header class="p11-hero">
+    <div class="hero-top-row">
+      <span class="lesson-badge">COMP-699-B • Weekly Practice 11 • Lesson 2 PHP Integration</span>
+      <a href="assets/practice11/coding_club_PB.php" target="_blank" class="hero-php-link">
+        ⚡ Launch Live Lesson 2 PHP: coding-club
+      </a>
+    </div>
+    <h1>NPI Coding-Club &amp; Advanced PHP/TypeScript Engineering Suite</h1>
+    <p>
+      Featuring Dr. Malita’s <strong>Lesson 2 PHP (coding-club)</strong> form &amp; associative array engine,
+      cryptographic diplomatic dispatch signing, and Black Sea humanitarian fleet readiness telemetry.
+    </p>
+
+    <div class="p11-kpi-grid">
+      <div class="kpi-tile">
+        <span class="kpi-num">{{ activeMembersCount }} / {{ members.length }}</span>
+        <span class="kpi-lbl">Active Coding-Club Members</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="kpi-num">{{ totalCodingHours }} hrs</span>
+        <span class="kpi-lbl">Total Logged Dev Hours</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="kpi-num">{{ topContributor.name }}</span>
+        <span class="kpi-lbl">Top Contributor ({{ topContributor.hours }}h)</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="kpi-num">{{ totalCargoTons | number }} t</span>
+        <span class="kpi-lbl">Humanitarian Fleet Cargo</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification -->
+  <div class="toast-banner" *ngIf="toastMessage">✓ {{ toastMessage }}</div>
+
+  <!-- Interactive Tab Navigation -->
+  <nav class="p11-tabs">
+    <button [class.active]="activeTab === 'coding-club'" (click)="activeTab = 'coding-club'">
+      💻 Lesson 2 PHP: Coding-Club
+    </button>
+    <button [class.active]="activeTab === 'php-repo'" (click)="activeTab = 'php-repo'">
+      🐘 PHP Programs Repository (3 Files)
+    </button>
+    <button [class.active]="activeTab === 'cipher'" (click)="activeTab = 'cipher'">
+      🔐 Diplomatic Cipher &amp; SHA-256
+    </button>
+    <button [class.active]="activeTab === 'fleet-audit'" (click)="activeTab = 'fleet-audit'">
+      🚢 Black Sea Fleet Audit
+    </button>
+  </nav>
+
+  <!-- TAB 1: LESSON 2 PHP CODING-CLUB INTERACTIVE PORTAL -->
+  <section *ngIf="activeTab === 'coding-club'" class="p11-card">
+    <div class="section-flex-header">
+      <div>
+        <h2>NPI Youth Tech-Diplomacy Coding-Club (<code>coding_club_PB.php</code>)</h2>
+        <p>Register new club developers, log sprint hours, filter by skill tier, or export the live roster to CSV.</p>
+      </div>
+      <div class="header-actions">
+        <a href="assets/practice11/coding_club_PB.php" target="_blank" class="btn-accent">Open coding_club_PB.php</a>
+        <button type="button" class="btn-outline" (click)="exportRosterCsv()">⬇ Export CSV</button>
+      </div>
+    </div>
+
+    <!-- Registration Form (Mirrors Lesson 2 PHP $_POST Form) -->
+    <form class="club-form" (ngSubmit)="registerMember()">
+      <input type="text" [(ngModel)]="newMemberName" name="memberName" placeholder="Developer Full Name" required />
+      <select [(ngModel)]="newMemberTrack" name="skillTrack">
+        <option value="Full-Stack Peace Portals">Full-Stack Peace Portals</option>
+        <option value="Cyber-Diplomacy & OSINT">Cyber-Diplomacy &amp; OSINT</option>
+        <option value="Maritime GIS Mapping">Maritime GIS Mapping</option>
+        <option value="Data Analytics & Grants">Data Analytics &amp; Grants</option>
+      </select>
+      <select [(ngModel)]="newMemberLevel" name="expLevel">
+        <option value="Beginner">Beginner</option>
+        <option value="Intermediate">Intermediate</option>
+        <option value="Advanced">Advanced</option>
+      </select>
+      <input type="number" [(ngModel)]="newMemberHours" name="weeklyHours" min="1" max="200" placeholder="Hours" />
+      <button type="submit" class="btn-primary">+ Register Member</button>
+    </form>
+
+    <!-- Search, Filter & Sort Controls -->
+    <div class="toolbar-row">
+      <input type="text" class="search-input" [(ngModel)]="searchQuery" placeholder="Search by name, track, or ID..." />
+      <div class="pill-group">
+        <button [class.active]="levelFilter === 'ALL'" (click)="levelFilter = 'ALL'">All</button>
+        <button [class.active]="levelFilter === 'Beginner'" (click)="levelFilter = 'Beginner'">Beginner</button>
+        <button [class.active]="levelFilter === 'Intermediate'" (click)="levelFilter = 'Intermediate'">Intermediate</button>
+        <button [class.active]="levelFilter === 'Advanced'" (click)="levelFilter = 'Advanced'">Advanced</button>
+      </div>
+      <select class="sort-select" [(ngModel)]="sortBy">
+        <option value="hours">Sort: Most Hours</option>
+        <option value="projects">Sort: Most Projects</option>
+        <option value="name">Sort: Name (A–Z)</option>
+      </select>
+    </div>
+
+    <!-- Roster Table -->
+    <div class="table-scroll">
+      <table class="p11-table">
+        <thead>
+          <tr>
+            <th>Member ID</th>
+            <th>Developer Name</th>
+            <th>Technical Track</th>
+            <th>Skill Tier</th>
+            <th>Logged Hours</th>
+            <th>Projects</th>
+            <th>Status (Toggle)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let m of filteredMembers">
+            <td><code>{{ m.id }}</code></td>
+            <td><strong>{{ m.name }}</strong></td>
+            <td>{{ m.track }}</td>
+            <td><span class="tier-badge" [attr.data-level]="m.level">{{ m.level }}</span></td>
+            <td>
+              <div class="hour-stepper">
+                <button type="button" (click)="incrementHours(m, -2)">−</button>
+                <span><strong>{{ m.hours }}</strong> hrs</span>
+                <button type="button" (click)="incrementHours(m, 2)">+</button>
+              </div>
+            </td>
+            <td>{{ m.projectsCompleted }}</td>
+            <td>
+              <button type="button" class="status-btn" [ngClass]="m.active ? 'badge-green' : 'badge-red'" (click)="toggleMemberStatus(m)">
+                {{ m.active ? '● Active' : '○ Inactive' }}
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TAB 2: PHP SOURCE FILES REPOSITORY -->
+  <section *ngIf="activeTab === 'php-repo'" class="p11-card">
+    <div class="section-flex-header">
+      <div>
+        <h2>Practice 11 PHP Programs (Server-Side &amp; Downloadable Assets)</h2>
+        <p>Click <strong>Open PHP</strong> to run directly on <code>csmysql.campus.rivier.edu</code> or inspect/download the source files.</p>
+      </div>
+    </div>
+
+    <div class="repo-grid">
+      <article class="repo-card" *ngFor="let prog of phpPrograms">
+        <div>
+          <span class="lesson-pill">{{ prog.lessonTag }}</span>
+          <h3>{{ prog.title }}</h3>
+          <p>{{ prog.description }}</p>
+        </div>
+        <div class="repo-footer">
+          <div class="file-meta">
+            <span>🐘 {{ prog.filename }}</span>
+            <button type="button" class="code-link" (click)="openCodeModal(prog)">Inspect PHP</button>
+          </div>
+          <div class="repo-btns">
+            <a [href]="prog.path" target="_blank" class="btn-primary">Open PHP</a>
+            <a [href]="prog.path" [download]="prog.filename" class="btn-dark">Download</a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- TAB 3: DIPLOMATIC CIPHER & SHA-256 -->
+  <section *ngIf="activeTab === 'cipher'" class="p11-card">
+    <h2>Diplomatic Dispatch Cipher &amp; SHA-256 Signer (<code>diplomatic_cipher_PB.php</code>)</h2>
+    <p>Live simulation of modular Caesar rotation and Web Crypto SHA-256 checksum verification for Black Sea dispatches.</p>
+
+    <div class="cipher-grid">
+      <div>
+        <label class="field-label">Diplomatic Message Input:</label>
+        <textarea rows="4" [(ngModel)]="cipherInput" (ngModelChange)="updateSha256Hash()"></textarea>
+
+        <div class="cipher-controls">
+          <div>
+            <label class="field-label">Shift Key (1–25): <strong>{{ cipherShift }}</strong></label>
+            <input type="range" min="1" max="25" [(ngModel)]="cipherShift" />
+          </div>
+          <div class="pill-group">
+            <button [class.active]="cipherMode === 'encode'" (click)="cipherMode = 'encode'">Encrypt</button>
+            <button [class.active]="cipherMode === 'decode'" (click)="cipherMode = 'decode'">Decrypt</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="cipher-outputs">
+        <div class="output-box">
+          <div class="output-header">
+            <span>Transformed Output ({{ cipherMode | uppercase }})</span>
+            <button type="button" class="code-link" (click)="copyCode(transformedCipherText)">Copy</button>
+          </div>
+          <pre>{{ transformedCipherText }}</pre>
+        </div>
+
+        <div class="output-box">
+          <div class="output-header">
+            <span>SHA-256 Cryptographic Integrity Digest</span>
+            <button type="button" class="code-link" (click)="copyCode(sha256Hash)">Copy</button>
+          </div>
+          <pre class="hash-text">{{ sha256Hash }}</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: BLACK SEA FLEET READINESS AUDIT -->
+  <section *ngIf="activeTab === 'fleet-audit'" class="p11-card">
+    <h2>Black Sea Humanitarian Fleet Telemetry Audit (<code>blacksea_fleet_audit_PB.php</code>)</h2>
+    <p>Adjust vessel fuel levels and sea-state weather severity sliders to test real-time PHP/TypeScript dispatch clearance scoring.</p>
+
+    <div class="table-scroll">
+      <table class="p11-table">
+        <thead>
+          <tr>
+            <th>Callsign &amp; Vessel</th>
+            <th>Origin Port</th>
+            <th>Cargo</th>
+            <th>Fuel Reserve (%)</th>
+            <th>Sea Weather Index (1–10)</th>
+            <th>Readiness Score</th>
+            <th>Clearance</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let v of vessels">
+            <td><strong>{{ v.vessel }}</strong><br /><small>{{ v.callsign }}</small></td>
+            <td>{{ v.port }}</td>
+            <td>{{ v.cargoTons }} t</td>
+            <td>
+              <input type="range" min="10" max="100" [(ngModel)]="v.fuelPct" />
+              <span> {{ v.fuelPct }}%</span>
+            </td>
+            <td>
+              <input type="range" min="1" max="10" [(ngModel)]="v.weatherIdx" />
+              <span> {{ v.weatherIdx }}/10</span>
+            </td>
+            <td><strong>{{ getVesselReadiness(v).score }}</strong> / 100</td>
+            <td>
+              <span class="status-pill" [ngClass]="getVesselReadiness(v).badgeClass">
+                {{ getVesselReadiness(v).status }}
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- MODAL FOR PHP CODE INSPECTION -->
+  <div class="modal-overlay" *ngIf="selectedProgram" (click)="closeCodeModal()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-top">
+        <div>
+          <span class="lesson-pill">{{ selectedProgram.lessonTag }}</span>
+          <h3>{{ selectedProgram.filename }}</h3>
+        </div>
+        <button type="button" class="close-x" (click)="closeCodeModal()">✕</button>
+      </div>
+      <pre class="php-pre"><code>{{ selectedProgram.phpSource }}</code></pre>
+      <div class="modal-actions">
+        <button type="button" class="btn-dark" (click)="copyCode(selectedProgram.phpSource)">
+          {{ copiedFlag ? '✓ Copied PHP Code' : 'Copy Code' }}
+        </button>
+        <a [href]="selectedProgram.path" target="_blank" class="btn-primary">Execute / View Full File</a>
+      </div>
+    </div>
+  </div>
+</div>

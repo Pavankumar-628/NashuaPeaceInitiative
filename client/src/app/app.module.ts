@@ -19,6 +19,7 @@ import { NgoRegistrationComponent } from './components/ngo-registration/ngo-regi
 import { GetInvolvedComponent } from './components/get-involved/get-involved.component';
 import { FeedbackComponent } from './components/feedback/feedback.component';
 import { ClassWorkComponent } from './components/class-work/class-work.component';
+import { Practice11Component } from './components/practice11/practice11.component';
 
 @NgModule({
   declarations: [
@@ -36,7 +37,8 @@ import { ClassWorkComponent } from './components/class-work/class-work.component
     NgoRegistrationComponent,
     GetInvolvedComponent,
     FeedbackComponent,
-    ClassWorkComponent
+    ClassWorkComponent,
+    Practice11Component
   ],
   imports: [
     BrowserModule,
