@@ -1,0 +1,241 @@
+<div class="p13-shell">
+  <!-- Modern Glassmorphic Hero Header -->
+  <header class="p13-hero">
+    <div class="hero-top">
+      <span class="badge-glow">COMP-699-B • Practice 13 • 5-Table MySQL Schema, Stored Procedures &amp; Weather API</span>
+      <div class="quick-actions">
+        <a href="assets/practice13/test_mysql_connection_PB.php" target="_blank" class="btn-conn">
+          🔌 Test MySQL Connection
+        </a>
+        <button type="button" class="btn-weather" (click)="activeTab = 'weather'; askForWeather()">
+          🌤️ Ask for Weather
+        </button>
+        <a href="https://csmysql.campus.rivier.edu/webfolders/mmalita/index.html" target="_blank" class="btn-back-class">
+          ← Back to Class
+        </a>
+      </div>
+    </div>
+
+    <h1>Nashua Peace Initiative — Election, Rating &amp; 5-Table MySQL Suite</h1>
+    <p>
+      Developed by <strong>Pavan Kumar Borra</strong> | Featuring normalized MySQL relational tables
+      (<code>regional_hubs</code>, <code>class_president_candidates</code>, <code>president_ballot_audit</code>,
+      <code>npi_diplomatic_projects</code>, <code>project_rating_reviews</code>), stored procedures, and live Weather API telemetry.
+    </p>
+
+    <div class="kpi-strip">
+      <div class="kpi-item">
+        <span class="kpi-big">{{ sortedCandidates[0].candidateName }}</span>
+        <span class="kpi-sub">Class President Leader ({{ sortedCandidates[0].voteCount }} votes)</span>
+      </div>
+      <div class="kpi-item">
+        <span class="kpi-big">{{ totalVotesCast }}</span>
+        <span class="kpi-sub">Total Ballots Audited</span>
+      </div>
+      <div class="kpi-item">
+        <span class="kpi-big">5 Tables / 4 SPs</span>
+        <span class="kpi-sub">Normalized MySQL Architecture</span>
+      </div>
+      <div class="kpi-item">
+        <span class="kpi-big">{{ weatherResult ? (weatherResult.tempF + ' °F') : '...' }}</span>
+        <span class="kpi-sub">{{ weatherResult ? weatherResult.cityLabel : 'Live Weather API' }}</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="toast-msg" *ngIf="toastMessage">{{ toastMessage }}</div>
+
+  <!-- Navigation Tabs -->
+  <nav class="p13-tabs">
+    <button [class.active]="activeTab === 'president'" (click)="activeTab = 'president'">
+      🗳️ Vote President of This Class
+    </button>
+    <button [class.active]="activeTab === 'ratings'" (click)="activeTab = 'ratings'">
+      ⭐ Voting &amp; 5-Star Ratings
+    </button>
+    <button [class.active]="activeTab === 'weather'" (click)="activeTab = 'weather'">
+      🌤️ Ask for Weather (REST API)
+    </button>
+    <button [class.active]="activeTab === 'db-schema'" (click)="activeTab = 'db-schema'">
+      🗄️ MySQL Connection &amp; PHP Files
+    </button>
+  </nav>
+
+  <!-- TAB 1: VOTE PRESIDENT OF THIS CLASS -->
+  <section *ngIf="activeTab === 'president'" class="p13-card">
+    <div class="card-header-row">
+      <div>
+        <h2>Vote President of This Class (<code>sp_CastClassPresidentVote</code>)</h2>
+        <p>Cast your ballot with voter audit logging or run the live PHP/MySQL version on <code>csmysql</code>.</p>
+      </div>
+      <a href="assets/practice13/vote_class_president_PB.php" target="_blank" class="btn-teal">Open PHP Voting Page</a>
+    </div>
+
+    <div class="form-strip">
+      <input type="text" [(ngModel)]="voterLabelInput" placeholder="Your Voter Label (e.g., COMP-699-B Student)" />
+      <input type="text" [(ngModel)]="newCandidateName" placeholder="Nominate New Candidate Name" />
+      <input type="text" [(ngModel)]="newCandidateSlogan" placeholder="Manifesto Slogan" />
+      <select [(ngModel)]="newCandidateHubId">
+        <option *ngFor="let h of hubs" [ngValue]="h.hubId">{{ h.cityName }} ({{ h.hubCode }})</option>
+      </select>
+      <button type="button" class="btn-dark" (click)="nominateCandidate()">+ Add Candidate</button>
+    </div>
+
+    <div class="table-scroll">
+      <table class="p13-table">
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Candidate &amp; Track</th>
+            <th>Regional Hub (FK)</th>
+            <th>Manifesto Slogan</th>
+            <th>Votes &amp; Share</th>
+            <th>Cast Ballot</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let c of sortedCandidates; let idx = index" [class.top-row]="idx === 0">
+            <td><strong>#{{ idx + 1 }}</strong></td>
+            <td><strong>{{ c.candidateName }}</strong><br /><small class="muted">{{ c.degreeTrack }}</small></td>
+            <td><span class="hub-pill">{{ getHubName(c.hubId) }}</span></td>
+            <td>{{ c.manifestoSlogan }}</td>
+            <td>
+              <strong>{{ c.voteCount }}</strong> ({{ (c.voteCount / totalVotesCast * 100) | number:'1.1-1' }}%)
+              <div class="bar-bg"><div class="bar-fill" [style.width.%]="(c.voteCount / totalVotesCast) * 100"></div></div>
+            </td>
+            <td>
+              <button type="button" class="btn-teal btn-sm" (click)="castPresidentVote(c)">Vote (+1)</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Table 3 Live Audit Log -->
+    <h3 class="sub-title">Live Ballot Audit Log (<code>president_ballot_audit</code>)</h3>
+    <div class="audit-list">
+      <div class="audit-item" *ngFor="let a of ballotAuditLog | slice:0:5">
+        <span><strong>Ballot #{{ a.ballotId }}</strong> &rarr; Voted for <strong>{{ a.candidateName }}</strong></span>
+        <span class="muted">Voter: {{ a.voterLabel }} • {{ a.timestamp }}</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: VOTING & 5-STAR RATINGS -->
+  <section *ngIf="activeTab === 'ratings'" class="p13-card">
+    <div class="card-header-row">
+      <div>
+        <h2>NPI Diplomatic Projects — Voting &amp; 5-Star Rating (<code>sp_SubmitProjectRating</code>)</h2>
+        <p>Rate each project (1–5 stars) and append a verified review into <code>project_rating_reviews</code>.</p>
+      </div>
+      <a href="assets/practice13/voting_rating_projects_PB.php" target="_blank" class="btn-teal">Open PHP Rating Page</a>
+    </div>
+
+    <div class="form-strip">
+      <input type="text" [(ngModel)]="reviewerNameInput" placeholder="Reviewer Name" />
+      <input type="text" [(ngModel)]="reviewCommentInput" placeholder="Optional review note (stored in project_rating_reviews)" />
+    </div>
+
+    <div class="table-scroll">
+      <table class="p13-table">
+        <thead>
+          <tr>
+            <th>Code</th>
+            <th>Project Title</th>
+            <th>Hub (FK)</th>
+            <th>Budget</th>
+            <th>Average Rating</th>
+            <th>Submit Star Rating</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let p of projects">
+            <td><code>{{ p.projectCode }}</code></td>
+            <td><strong>{{ p.projectTitle }}</strong></td>
+            <td><span class="hub-pill">{{ getHubName(p.hubId) }}</span></td>
+            <td>{{ p.budgetUsd | currency:'USD':'symbol':'1.0-0' }}</td>
+            <td>
+              <span class="gold-stars">★ {{ getAvgStars(p) | number:'1.2-2' }} / 5.00</span><br />
+              <small class="muted">({{ p.ratingCount }} ratings)</small>
+            </td>
+            <td>
+              <div class="rate-row">
+                <select [(ngModel)]="selectedRatingStars[p.projectId]">
+                  <option [ngValue]="5">★★★★★ (5)</option>
+                  <option [ngValue]="4">★★★★☆ (4)</option>
+                  <option [ngValue]="3">★★★☆☆ (3)</option>
+                  <option [ngValue]="2">★★☆☆☆ (2)</option>
+                  <option [ngValue]="1">★☆☆☆☆ (1)</option>
+                </select>
+                <button type="button" class="btn-teal btn-sm" (click)="submitProjectRating(p)">Rate</button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="sub-title">Recent Project Reviews (<code>project_rating_reviews</code>)</h3>
+    <div class="audit-list">
+      <div class="audit-item" *ngFor="let rev of reviews | slice:0:5">
+        <span><strong>[{{ rev.projectCode }}]</strong> {{ '★'.repeat(rev.starScore) }} — "{{ rev.comment }}"</span>
+        <span class="muted">By {{ rev.reviewerName }}</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: ASK FOR WEATHER API DEMO -->
+  <section *ngIf="activeTab === 'weather'" class="p13-card">
+    <div class="card-header-row">
+      <div>
+        <h2>Ask for Weather — Live Open-Meteo REST API Telemetry</h2>
+        <p>Select a hub from <code>regional_hubs</code> and click <strong>Ask for Weather</strong> to fetch real-time conditions.</p>
+      </div>
+      <a href="assets/practice13/ask_weather_api_PB.php" target="_blank" class="btn-dark">Open PHP Weather Script</a>
+    </div>
+
+    <div class="form-strip">
+      <select [(ngModel)]="selectedWeatherHubId">
+        <option *ngFor="let h of hubs" [ngValue]="h.hubId">{{ h.cityName }}, {{ h.countryState }}</option>
+      </select>
+      <button type="button" class="btn-teal" (click)="askForWeather()" [disabled]="weatherLoading">
+        {{ weatherLoading ? 'Querying Weather API...' : '🌤️ Ask for Weather' }}
+      </button>
+    </div>
+
+    <div class="error-banner" *ngIf="weatherError">{{ weatherError }}</div>
+
+    <div class="weather-panel" *ngIf="weatherResult && !weatherLoading">
+      <h3>{{ weatherResult.cityLabel }}</h3>
+      <div class="weather-grid">
+        <div><span class="w-lbl">Temperature</span><strong class="w-val">{{ weatherResult.tempF }} °F</strong></div>
+        <div><span class="w-lbl">Sky Condition</span><strong class="w-val">{{ weatherIcon(weatherResult.weatherCode) }}</strong></div>
+        <div><span class="w-lbl">Wind Speed</span><strong class="w-val">{{ weatherResult.windMph }} mph ({{ weatherResult.windDir }}°)</strong></div>
+        <div><span class="w-lbl">Observation (UTC)</span><strong class="w-val">{{ weatherResult.observedUtc }}</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: MYSQL CONNECTION & PHP/SQL FILES -->
+  <section *ngIf="activeTab === 'db-schema'" class="p13-card">
+    <h2>MySQL Connection Diagnostic &amp; 5-Table Relational Scripts</h2>
+    <p>Run the MySQL connection test or download/inspect the SQL and PHP scripts:</p>
+
+    <div class="repo-grid">
+      <article class="repo-box" *ngFor="let item of repoAssets">
+        <div>
+          <span class="tag-pill">{{ item.tag }}</span>
+          <h3>{{ item.title }}</h3>
+          <p>{{ item.desc }}</p>
+        </div>
+        <div class="repo-bottom">
+          <code>{{ item.filename }}</code>
+          <div class="btn-pair">
+            <a [href]="item.path" target="_blank" class="btn-teal">Run / View</a>
+            <a [href]="item.path" [download]="item.filename" class="btn-dark">Download</a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+</div>

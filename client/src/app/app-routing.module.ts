@@ -14,6 +14,7 @@ import { GetInvolvedComponent } from './components/get-involved/get-involved.com
 import { FeedbackComponent } from './components/feedback/feedback.component';
 import { ClassWorkComponent } from './components/class-work/class-work.component';
 import { Practice11Component } from './components/practice11/practice11.component';
+import { Practice13Component } from './components/practice13/practice13.component';
 const routes: Routes = [
   { path: '', component: HomeComponent },
   { path: 'about', component: AboutComponent },
@@ -25,6 +26,7 @@ const routes: Routes = [
   { path: 'practice9', component: DocumentsComponent, title: 'Practice 9 | Nashua Peace Initiative' }, { path: 'ngo-registration', component: NgoRegistrationComponent },
   { path: 'class-work', component: ClassWorkComponent },
   { path: 'practice11', component: Practice11Component },
+  { path: 'practice13', component: Practice13Component },
   { path: 'get-involved', component: GetInvolvedComponent },
   { path: 'feedback', component: FeedbackComponent },
   { path: '**', redirectTo: '' },

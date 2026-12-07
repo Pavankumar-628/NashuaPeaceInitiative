@@ -20,6 +20,7 @@ import { GetInvolvedComponent } from './components/get-involved/get-involved.com
 import { FeedbackComponent } from './components/feedback/feedback.component';
 import { ClassWorkComponent } from './components/class-work/class-work.component';
 import { Practice11Component } from './components/practice11/practice11.component';
+import { Practice13Component } from './components/practice13/practice13.component';
 
 @NgModule({
   declarations: [
@@ -38,7 +39,8 @@ import { Practice11Component } from './components/practice11/practice11.componen
     GetInvolvedComponent,
     FeedbackComponent,
     ClassWorkComponent,
-    Practice11Component
+    Practice11Component,
+    Practice13Component
   ],
   imports: [
     BrowserModule,
